@@ -20,4 +20,10 @@ A aplicação será desenvolvida utilizando flutter web, com arquitetura em cama
 - Flutter
 - Dart
 - Arquitetura MVC
-- 
+
+## 🧠 Base de Conhecimento e Inteligência Artificial
+Para garantir a padronização do desenvolvimento contínuo (seja com desenvolvedores ou Agentes Autônomos AI), acesse o repositório centralizado das decisões de implementação do **FuelCalc** nos seguintes _specs_:
+
+1. [Regras e Core (Stack Limits)](docs/AI_CONTEXT.md)
+2. [Padrões de Arquitetura MVC Adotada](docs/architecture.md)
+3. [Diário de Fixes Críticos (Bugs Evitados)](docs/changelog_and_bugs.md)
