@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../controllers/fuel_controller.dart';
 import '../../controllers/theme_controller.dart';
 import '../../models/calculation_result.dart';
-import '../../widgets/custom_text_field.dart';
+import '../../widgets/fuel_input_column.dart';
 import '../../widgets/result_card.dart';
 
 class HomeView extends StatefulWidget {
@@ -134,17 +134,45 @@ class _HomeViewState extends State<HomeView> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: _buildEthanolColumn(colorScheme)),
+                      Expanded(
+                        child: FuelInputColumn(
+                          title: 'Etanol',
+                          icon: Icons.eco_rounded,
+                          color: Colors.greenAccent.shade400,
+                          priceController: _ethPriceController,
+                          consumptionController: _ethConsumptionController,
+                        ),
+                      ),
                       const SizedBox(width: 24),
-                      Expanded(child: _buildGasolineColumn(colorScheme)),
+                      Expanded(
+                        child: FuelInputColumn(
+                          title: 'Gasolina',
+                          icon: Icons.local_gas_station_rounded,
+                          color: Colors.orangeAccent.shade400,
+                          priceController: _gasPriceController,
+                          consumptionController: _gasConsumptionController,
+                        ),
+                      ),
                     ],
                   )
                 else
                   Column(
                     children: [
-                      _buildEthanolColumn(colorScheme),
+                      FuelInputColumn(
+                        title: 'Etanol',
+                        icon: Icons.eco_rounded,
+                        color: Colors.greenAccent.shade400,
+                        priceController: _ethPriceController,
+                        consumptionController: _ethConsumptionController,
+                      ),
                       const SizedBox(height: 24),
-                      _buildGasolineColumn(colorScheme),
+                      FuelInputColumn(
+                        title: 'Gasolina',
+                        icon: Icons.local_gas_station_rounded,
+                        color: Colors.orangeAccent.shade400,
+                        priceController: _gasPriceController,
+                        consumptionController: _gasConsumptionController,
+                      ),
                     ],
                   ),
 
@@ -178,76 +206,6 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildEthanolColumn(ColorScheme colorScheme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.eco_rounded, color: Colors.greenAccent.shade400),
-            const SizedBox(width: 8),
-            Text(
-              'Etanol',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.greenAccent.shade400,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        CustomTextField(
-          label: 'Preço',
-          icon: Icons.attach_money_rounded,
-          prefixText: 'R\$ ',
-          controller: _ethPriceController,
-        ),
-        CustomTextField(
-          label: 'Méd. Consumo',
-          icon: Icons.speed_rounded,
-          suffixText: ' km/l',
-          controller: _ethConsumptionController,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGasolineColumn(ColorScheme colorScheme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.local_gas_station_rounded, color: Colors.orangeAccent.shade400),
-            const SizedBox(width: 8),
-            Text(
-              'Gasolina',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.orangeAccent.shade400,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        CustomTextField(
-          label: 'Preço',
-          icon: Icons.attach_money_rounded,
-          prefixText: 'R\$ ',
-          controller: _gasPriceController,
-        ),
-        CustomTextField(
-          label: 'Méd. Consumo',
-          icon: Icons.speed_rounded,
-          suffixText: ' km/l',
-          controller: _gasConsumptionController,
-        ),
-      ],
     );
   }
 }
