@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../controllers/fuel_controller.dart';
+import '../../controllers/theme_controller.dart';
 import '../../models/calculation_result.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/result_card.dart';
 
 class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+  final ThemeController themeController;
+  
+  const HomeView({super.key, required this.themeController});
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -24,7 +27,6 @@ class _HomeViewState extends State<HomeView> {
   CalculationResult? _result;
 
   void _calculate() {
-    // Esconde o teclado
     FocusScope.of(context).unfocus();
 
     final result = _controller.calculate(
@@ -57,24 +59,47 @@ class _HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
+  // Define se o modo atual eh dark para exibir lua ou sol
+  bool get isDarkMode => widget.themeController.themeModeNotifier.value == ThemeMode.dark;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         title: Text(
           'FuelCalc',
           style: GoogleFonts.inter(
             fontWeight: FontWeight.w800,
             letterSpacing: -1.0,
+            color: colorScheme.onSurface,
           ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: ValueListenableBuilder<ThemeMode>(
+              valueListenable: widget.themeController.themeModeNotifier,
+              builder: (context, mode, child) {
+                final isDark = mode == ThemeMode.dark;
+                return IconButton(
+                  icon: Icon(
+                    isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    color: colorScheme.onSurface,
+                  ),
+                  tooltip: isDark ? 'Modo Claro' : 'Modo Escuro',
+                  onPressed: widget.themeController.toggleTheme,
+                );
+              },
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -90,7 +115,7 @@ class _HomeViewState extends State<HomeView> {
                   style: GoogleFonts.inter(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -99,28 +124,27 @@ class _HomeViewState extends State<HomeView> {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 16,
-                    color: Colors.white70,
+                    color: colorScheme.onSurfaceVariant,
                     height: 1.5,
                   ),
                 ),
                 const SizedBox(height: 32),
                 
-                // Formulário Layout
                 if (screenWidth > 600) 
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: _buildEthanolColumn()),
+                      Expanded(child: _buildEthanolColumn(colorScheme)),
                       const SizedBox(width: 24),
-                      Expanded(child: _buildGasolineColumn()),
+                      Expanded(child: _buildGasolineColumn(colorScheme)),
                     ],
                   )
                 else
                   Column(
                     children: [
-                      _buildEthanolColumn(),
+                      _buildEthanolColumn(colorScheme),
                       const SizedBox(height: 24),
-                      _buildGasolineColumn(),
+                      _buildGasolineColumn(colorScheme),
                     ],
                   ),
 
@@ -157,7 +181,7 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildEthanolColumn() {
+  Widget _buildEthanolColumn(ColorScheme colorScheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -192,7 +216,7 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildGasolineColumn() {
+  Widget _buildGasolineColumn(ColorScheme colorScheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

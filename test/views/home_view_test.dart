@@ -2,61 +2,63 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fuel_calc/views/home/home_view.dart';
 import 'package:fuel_calc/widgets/result_card.dart';
+import 'package:fuel_calc/controllers/theme_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  late ThemeController mockThemeController;
+
+  setUp(() async {
+    // Emula e prepara a dependencia nativa pra memoria antes de subir a tela
+    SharedPreferences.setMockInitialValues({'isDarkMode': true});
+    final prefs = await SharedPreferences.getInstance();
+    mockThemeController = ThemeController(prefs);
+  });
+
   Widget createWidgetUnderTest() {
-    return const MaterialApp(
-      home: HomeView(),
+    return MaterialApp(
+      home: HomeView(themeController: mockThemeController),
     );
   }
 
   group('HomeView Widget Tests', () {
-    testWidgets('HomeView deve renderizar os 4 campos e o botao calcular corretamente', (tester) async {
+    testWidgets('HomeView deve renderizar os 4 campos, botao calcular e icone de tema', (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
 
-      // Verifica presença do Titulo
       expect(find.text('Comparativo de Combustível'), findsOneWidget);
-
-      // Verifica que exitem 4 TextField para input
       expect(find.byType(TextFormField), findsNWidgets(4));
-
-      // Verifica botao Calcular
       expect(find.text('CALCULAR CUSTO POR KM'), findsOneWidget);
+      
+      // Verifica presença do Icone do tema (lua escuro = light mode icone disponivel para trocar)
+      // pois mock inicializou o isDarkMode como TRUE, logo o tooltip e 'Modo Claro' (proxima acao)
+      expect(find.byType(IconButton), findsOneWidget);
+      expect(find.byTooltip('Modo Claro'), findsOneWidget);
     });
 
     testWidgets('Deve exibir SnackBar de erro ao clicar em Calcular sem preencher campos', (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
 
-      // Clica em calcular
       await tester.tap(find.text('CALCULAR CUSTO POR KM'));
-      await tester.pump(); // Inicia animacao do snackbar
-      await tester.pump(const Duration(seconds: 1)); // Aguarda finalizacao
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
 
-      // Verifica mensagem exibida na snackbar de erro
       expect(find.text('Preencha os campos com valores válidos (maiores que zero).'), findsOneWidget);
     });
 
-    testWidgets('Deve calcular sucesso e exibir ResultCard indicando o Etanol com resultados corretos', (tester) async {
+    testWidgets('Deve calcular sucesso e exibir ResultCard indicando o Etanol', (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
 
       final inputs = find.byType(TextFormField);
       
-      // Insere Etanol
-      await tester.enterText(inputs.at(0), '3.00'); // preco
-      await tester.enterText(inputs.at(1), '10.0'); // consumo
-      
-      // Insere Gasolina
-      await tester.enterText(inputs.at(2), '5.00'); // preco
-      await tester.enterText(inputs.at(3), '12.0'); // consumo
+      await tester.enterText(inputs.at(0), '3.00'); // eco-p
+      await tester.enterText(inputs.at(1), '10.0'); // eco-c
+      await tester.enterText(inputs.at(2), '5.00'); // gas-p
+      await tester.enterText(inputs.at(3), '12.0'); // gas-c
 
-      // Computar cálculo
       await tester.tap(find.text('CALCULAR CUSTO POR KM'));
-      await tester.pumpAndSettle(); // Aguarda animacoes terminarem e ui estabilizar
+      await tester.pumpAndSettle();
 
-      // Valida card inserido na UI
       expect(find.byType(ResultCard), findsOneWidget);
-      
-      // Valida resultado vitorioso esperado
       expect(find.text('Abasteça com Etanol!'), findsOneWidget);
     });
   });
